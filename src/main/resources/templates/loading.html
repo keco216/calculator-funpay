@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Berechnung läuft...</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+</head>
+<body class="cloud-loading-body">
+    <div class="cloud-container">
+        <div class="header-logo">
+            <i class="fas fa-microchip"></i> FunCalc Cloud Engine
+        </div>
+
+        <h2>Berechnung wird durchgeführt</h2>
+        <p class="subtitle">Verarbeite Anfrage: <span class="highlight-code" th:text="${expression}"></span></p>
+
+        <!-- Status Icons -->
+        <div class="system-status">
+            <div class="status-item" id="icon-server">
+                <i class="fas fa-server"></i>
+                <span>Server</span>
+            </div>
+            <div class="line"></div>
+            <div class="status-item" id="icon-cloud">
+                <i class="fas fa-cloud"></i>
+                <span>Cloud</span>
+            </div>
+            <div class="line"></div>
+            <div class="status-item" id="icon-lock">
+                <i class="fas fa-lock"></i>
+                <span>Security</span>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="loading-bar-container">
+            <div class="loading-bar" id="cloudBar"></div>
+        </div>
+
+        <!-- Terminal Log -->
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+                Processing Log
+            </div>
+            <div class="terminal-content" id="terminal-log">
+                <div>> Initializing request...</div>
+            </div>
+        </div>
+
+        <!-- Verstecktes Formular -->
+        <form id="redirectForm" action="/show-payment" method="post">
+            <input type="hidden" name="expression" th:value="${expression}" />
+        </form>
+    </div>
+
+    <script>
+        const logs = [
+            "Allocating 128MB RAM...",
+            "Parsing mathematical expression...",
+            "Connecting to calculation cluster (EU-West)...",
+            "Optimizing floating point precision...",
+            "Checking user privileges...",
+            "Encrypting result payload...",
+            "Establishing secure gateway...",
+            "Finalizing output..."
+        ];
+
+        const terminal = document.getElementById('terminal-log');
+        const bar = document.getElementById('cloudBar');
+        
+        let step = 0;
+        const totalTime = 4500; // 4.5 Sekunden
+        const intervalTime = totalTime / logs.length;
+
+        function addLog(text) {
+            const div = document.createElement('div');
+            div.innerText = "> " + text;
+            terminal.appendChild(div);
+            terminal.scrollTop = terminal.scrollHeight; // Auto-Scroll
+        }
+
+        // Animations-Loop
+        const interval = setInterval(() => {
+            if (step < logs.length) {
+                addLog(logs[step]);
+                
+                // Progress Bar Update
+                const percent = ((step + 1) / logs.length) * 100;
+                bar.style.width = percent + "%";
+
+                // Icons aktivieren
+                if (step === 1) document.getElementById('icon-server').classList.add('active');
+                if (step === 3) document.getElementById('icon-cloud').classList.add('active');
+                if (step === 6) document.getElementById('icon-lock').classList.add('active');
+
+                step++;
+            }
+        }, intervalTime);
+
+        // Redirect
+        setTimeout(() => {
+            clearInterval(interval);
+            document.getElementById('redirectForm').submit();
+        }, totalTime + 500);
+    </script>
+</body>
+</html>

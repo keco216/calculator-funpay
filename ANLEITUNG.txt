@@ -1,0 +1,27 @@
+ANLEITUNG ZUM STARTEN DER APP
+=============================
+
+Voraussetzungen:
+- Java Development Kit (JDK) 17 oder neuer installiert.
+- Maven installiert (optional, wenn du eine IDE wie IntelliJ/Eclipse nutzt).
+
+WEG 1: Über eine IDE (Empfohlen)
+1. Öffne IntelliJ IDEA, Eclipse oder VS Code.
+2. Wähle "Open Project" oder "Import Project".
+3. Wähle den Ordner "Fun Taschenrechner mit Pay" aus.
+4. Warte, bis die IDE die Abhängigkeiten (Dependencies) geladen hat.
+5. Öffne die Datei: src/main/java/com/funcalc/FunCalcApplication.java
+6. Klicke auf den grünen "Run"-Button (Play-Symbol).
+
+WEG 2: Über die Kommandozeile (Terminal)
+1. Öffne das Terminal in diesem Ordner.
+2. Wenn du Maven installiert hast, tippe:
+   mvn spring-boot:run
+3. Falls nicht, musst du das Projekt erst kompilieren (dafür brauchst du Maven).
+
+APP NUTZEN:
+1. Sobald in der Konsole "Started FunCalcApplication..." steht.
+2. Öffne deinen Browser.
+3. Gehe auf: http://localhost:8080
+
+VIEL SPASS!

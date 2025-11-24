@@ -1,0 +1,765 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f2f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 350px;
+    text-align: center;
+}
+
+h1 { 
+    color: #333; 
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+/* Calculator Display */
+#display {
+    width: 100%;
+    height: 60px;
+    font-size: 2rem;
+    text-align: right;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    background-color: #f8f9fa;
+    box-sizing: border-box; /* Wichtig damit padding nicht die Breite sprengt */
+}
+
+/* Keypad Grid */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.keypad button {
+    padding: 15px;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 10px;
+    background-color: #e9ecef;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.keypad button:hover {
+    background-color: #dde2e6;
+}
+
+.keypad button:active {
+    transform: scale(0.95);
+}
+
+/* Operator Buttons */
+.keypad .btn-op {
+    background-color: #f0f0f0;
+    color: #007bff;
+    font-weight: bold;
+}
+
+/* Clear & Delete */
+.keypad .btn-clear {
+    background-color: #ff6b6b;
+    color: white;
+}
+
+.keypad .btn-del {
+    background-color: #ffc107;
+    color: white;
+}
+
+/* Equal Button */
+.keypad .btn-equal {
+    background-color: #28a745;
+    color: white;
+    font-weight: bold;
+    height: 100%; /* Full height for span */
+}
+
+.keypad .btn-equal:hover {
+    background-color: #218838;
+}
+
+/* Zero Button spans 2 columns */
+.keypad .btn-zero {
+    grid-column: span 2;
+}
+
+/* Payment & Result Styles (Behalten!) */
+.payment-page h1, .result-page h1 { font-size: 2rem; }
+
+.payment-option {
+    text-align: left;
+    padding: 15px;
+    border: 2px solid #eee;
+    margin: 10px 0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.payment-option:hover { border-color: #bbb; }
+
+.payment-option.highlight {
+    border-color: #ffd700;
+    background-color: #fffbea;
+}
+
+.pay-btn {
+    background-color: #28a745;
+    width: 100%;
+    margin-top: 20px;
+    font-weight: bold;
+    color: white;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.pay-btn:hover { background-color: #218838; }
+
+.alert {
+    background-color: #fff3cd;
+    color: #856404;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.result-box {
+    background-color: #e9ecef;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.btn-back {
+    display: inline-block;
+    text-decoration: none;
+    color: #007bff;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+/* Loading Spinner */
+.spinner {
+    border: 8px solid #f3f3f3;
+    border-top: 8px solid #3498db;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin: 30px auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.status-text {
+    font-size: 1.2rem;
+    color: #666;
+    font-style: italic;
+    min-height: 1.5em;
+}
+
+/* --- Neue Payment Styles (Professionell) --- */
+.price-tag {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #28a745;
+    margin: 20px 0;
+}
+
+.payment-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+}
+
+.payment-option {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.payment-option:hover {
+    border-color: #007bff;
+    background-color: #f8f9fa;
+}
+
+.payment-option input[type="radio"] {
+    margin-right: 15px;
+    transform: scale(1.2);
+}
+
+.payment-option .icon {
+    font-size: 1.5rem;
+    width: 40px;
+    margin-right: 10px;
+    text-align: center;
+}
+
+.payment-option .name {
+    font-size: 1.1rem;
+    font-weight: 500;
+    flex-grow: 1;
+}
+
+.payment-option .badge {
+    background-color: #ffd700;
+    color: #333;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.trust-icons {
+    margin-top: 15px;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+/* --- Processing Page Styles (Bank Look) --- */
+.processing-body {
+    background-color: #002b36; /* Dark secure color */
+    color: white;
+}
+
+.processing-container {
+    background-color: white;
+    color: #333;
+    border-top: 5px solid #007bff;
+}
+
+.secure-header {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 8px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+    display: inline-block;
+}
+
+.processing-box {
+    background-color: #f8f9fa;
+    padding: 30px;
+    border-radius: 10px;
+    border: 1px solid #dee2e6;
+    margin: 20px 0;
+}
+
+.bank-spinner {
+    font-size: 3rem;
+    color: #007bff;
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 10px;
+    background-color: #e9ecef;
+    border-radius: 5px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: #28a745;
+    width: 0%; /* Wird per JS animiert */
+    transition: width 0.5s linear;
+}
+
+.bank-status-text {
+    font-family: 'Courier New', monospace;
+    color: #666;
+}
+
+.security-badges {
+    font-size: 2rem;
+    color: #ccc;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+/* --- Cloud Loading Page Styles --- */
+.cloud-loading-body {
+    background: linear-gradient(135deg, #ece9e6 0%, #ffffff 100%);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.cloud-container {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    text-align: center;
+    max-width: 500px;
+    width: 90%;
+}
+
+.header-logo {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #555;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+}
+
+.highlight-code {
+    background-color: #f0f0f0;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-weight: bold;
+    color: #d63384;
+}
+
+/* Status Icons */
+.system-status {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 40px 0;
+    color: #ccc;
+}
+
+.status-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+    transition: all 0.5s;
+}
+
+.status-item i {
+    font-size: 2rem;
+    margin-bottom: 5px;
+}
+
+.status-item.active {
+    color: #28a745;
+    transform: scale(1.1);
+}
+
+.line {
+    width: 50px;
+    height: 2px;
+    background-color: #eee;
+    margin: 0 15px;
+    margin-bottom: 20px; /* Align with icons */
+}
+
+/* Progress Bar */
+.loading-bar-container {
+    background-color: #f1f1f1;
+    border-radius: 10px;
+    height: 8px;
+    width: 80%;
+    margin: 0 auto 30px auto;
+    overflow: hidden;
+}
+
+.loading-bar {
+    background: linear-gradient(90deg, #007bff, #00c6ff);
+    height: 100%;
+    width: 0%;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+/* Terminal Window */
+.terminal-window {
+    background-color: #1e1e1e;
+    border-radius: 8px;
+    text-align: left;
+    padding: 0;
+    font-family: 'Consolas', 'Monaco', monospace;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    margin-top: 30px;
+    overflow: hidden;
+}
+
+.terminal-header {
+    background-color: #333;
+    padding: 8px 15px;
+    color: #888;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.dot.red { background-color: #ff5f56; }
+.dot.yellow { background-color: #ffbd2e; }
+.dot.green { background-color: #27c93f; }
+
+.terminal-content {
+    padding: 15px;
+    height: 120px;
+    overflow-y: auto;
+    color: #0f0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Scrollbar for Terminal */
+.terminal-content::-webkit-scrollbar { width: 5px; }
+.terminal-content::-webkit-scrollbar-track { background: #1e1e1e; }
+/* --- Saved Credit Card Styles (Realistic & Fitted) --- */
+.saved-card-wrapper {
+    margin: 15px 0 25px 0;
+    padding: 0;
+    transition: opacity 0.5s ease;
+    perspective: 1000px;
+    display: flex;           /* Flexbox für perfekte Zentrierung */
+    justify-content: center; /* Horizontal mittig */
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Input Container */
+#manual-input-box {
+    width: 100%;
+    max-width: 280px; /* Selbe Breite wie Karte */
+    margin: 0 auto 15px auto;
+}
+
+.credit-card {
+    /* Metallic / Matte Finish */
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    position: relative;
+    color: #fff;
+    padding: 20px; /* Etwas weniger Padding */
+    border-radius: 12px;
+    box-shadow: 
+        0 15px 35px -5px rgba(0,0,0,0.5), 
+        inset 0 0 0 1px rgba(255,255,255,0.1);
+    width: 100%;
+    max-width: 280px; /* Kleiner, damit es in den Container passt */
+    height: 170px;    /* Feste Höhe für Stabilität */
+    margin: 0 auto;   /* Zentrieren */
+    font-family: 'Share Tech Mono', monospace;
+    text-align: left;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Glanz-Effekt */
+.credit-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+/* Realistischer Chip */
+.card-chip {
+    width: 40px;
+    height: 28px;
+    background: linear-gradient(135deg, #e6c263 0%, #b88a28 100%);
+    border-radius: 4px;
+    margin-bottom: 25px; /* Abstand nach unten */
+    margin-top: 10px;    /* Abstand nach oben */
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+}
+
+/* Chip-Linien */
+.card-chip::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        repeating-linear-gradient(90deg, transparent 0, transparent 10px, rgba(0,0,0,0.1) 10px, rgba(0,0,0,0.1) 11px),
+        repeating-linear-gradient(0deg, transparent 0, transparent 15px, rgba(0,0,0,0.1) 15px, rgba(0,0,0,0.1) 16px);
+    border: 1px solid rgba(0,0,0,0.2);
+    border-radius: 4px;
+}
+
+.card-logo {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 1.8rem;
+    opacity: 0.9;
+}
+
+/* Geprägte Nummer (Angepasst an Breite) */
+.card-number {
+    font-size: 1.2rem; /* Kleiner damit es passt */
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+    text-shadow: 2px 2px 1px rgba(0,0,0,0.6), -1px -1px 1px rgba(255,255,255,0.3);
+    color: #e0e0e0;
+    z-index: 2;
+    position: relative;
+    white-space: nowrap; /* Kein Umbruch */
+}
+
+.card-details {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem; /* Kleiner */
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #ccc;
+    margin-top: auto;
+}
+
+.card-holder, .card-expiry {
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.8);
+}
+
+/* --- Result Page (Receipt Style) --- */
+.result-body {
+    background-color: #4CAF50; /* Success Green Background */
+    overflow-x: hidden;
+}
+
+.receipt-container {
+    max-width: 400px;
+    margin-top: 50px;
+    position: relative;
+    z-index: 10;
+}
+
+.subtitle {
+    color: #666;
+    margin-bottom: 20px;
+}
+
+/* Kassenbon Design */
+.receipt {
+    background: #fffdf5; /* Leicht gelbliches Papier */
+    padding: 0;
+    width: 100%;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+    position: relative;
+    font-family: 'Courier New', Courier, monospace;
+    color: #333;
+}
+
+.receipt-header {
+    text-align: center;
+    padding: 30px 20px 10px 20px;
+    border-bottom: 1px dashed #ccc;
+}
+
+.receipt-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+}
+
+.receipt-body {
+    padding: 20px;
+}
+
+.receipt-row, .receipt-item, .receipt-total {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+}
+
+.dashed-line {
+    border: none;
+    border-top: 1px dashed #333;
+    margin: 15px 0;
+}
+
+.receipt-total {
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin-top: 10px;
+}
+
+.total-price {
+    font-size: 1.5rem;
+}
+
+.receipt-footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.7rem;
+    color: #888;
+}
+
+.qr-code {
+    margin-bottom: 10px;
+    opacity: 0.8;
+}
+
+/* Gezackter Rand unten (CSS Trick) */
+.jagged-edge {
+    height: 20px;
+    width: 100%;
+    background: 
+        linear-gradient(45deg, transparent 33.333%, #fffdf5 33.333%, #fffdf5 66.667%, transparent 66.667%),
+        linear-gradient(-45deg, transparent 33.333%, #fffdf5 33.333%, #fffdf5 66.667%, transparent 66.667%);
+    background-size: 20px 40px;
+    background-position: 0 -20px; /* Verschiebt das Muster */
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+}
+
+/* Animated Checkmark */
+.success-checkmark {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px auto;
+    position: relative;
+}
+
+.check-icon {
+    width: 80px;
+    height: 80px;
+    position: relative;
+    border-radius: 50%;
+    box-sizing: content-box;
+    border: 4px solid #4CAF50;
+}
+
+.check-icon::before {
+    top: 3px;
+    left: -2px;
+    width: 30px;
+    transform-origin: 100% 50%;
+    border-radius: 100px 0 0 100px;
+}
+
+.check-icon::after {
+    top: 0;
+    left: 30px;
+    width: 60px;
+    transform-origin: 0 50%;
+    border-radius: 0 100px 100px 0;
+    animation: rotate-circle 4.25s ease-in;
+}
+
+.icon-line {
+    height: 5px;
+    background-color: #4CAF50;
+    display: block;
+    border-radius: 2px;
+    position: absolute;
+    z-index: 10;
+}
+
+.line-tip {
+    top: 46px;
+    left: 14px;
+    width: 25px;
+    transform: rotate(45deg);
+    animation: icon-line-tip 0.75s;
+}
+
+.line-long {
+    top: 38px;
+    right: 8px;
+    width: 47px;
+    transform: rotate(-45deg);
+    animation: icon-line-long 0.75s;
+}
+
+@keyframes icon-line-tip {
+    0% { width: 0; left: 1px; top: 19px; }
+    54% { width: 0; left: 1px; top: 19px; }
+    70% { width: 50px; left: -8px; top: 37px; }
+    84% { width: 17px; left: 21px; top: 48px; }
+    100% { width: 25px; left: 14px; top: 46px; }
+}
+
+@keyframes icon-line-long {
+    0% { width: 0; right: 46px; top: 54px; }
+    65% { width: 0; right: 46px; top: 54px; }
+    84% { width: 55px; right: 0px; top: 35px; }
+    100% { width: 47px; right: 8px; top: 38px; }
+}
+
+/* Confetti */
+.confetti-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* --- Pro Fintech Canvas Background --- */
+#fintech-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none; /* Klicks gehen durch */
+    background: radial-gradient(circle at center, #11998e 0%, #38ef7d 100%); /* Modern Fintech Green */
+    background: linear-gradient(to bottom, #0f2027, #203a43, #2c5364); /* Alternative: Dark Tech */
+    background: radial-gradient(circle at 50% 50%, #1a2a6c, #b21f1f, #fdbb2d); /* Zu bunt */
+    /* Wir nehmen einen seriösen Dark-Mode Tech Look mit grünem Touch */
+    background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+}
+
+/* Damit man den Text auf dem dunklen Background noch sieht, wenn der Bon weg wäre (Fallback) */
+.result-body {
+    background-color: #090a0f;
+    color: white;
+}
+
+
+
+
+

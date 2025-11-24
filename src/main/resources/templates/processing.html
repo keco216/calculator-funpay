@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Zahlungsabwicklung</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+</head>
+<body class="processing-body">
+    <div class="container processing-container">
+        <div class="secure-header">
+            <i class="fas fa-lock"></i> Sichere 256-bit SSL Verbindung
+        </div>
+
+        <h1><i class="fas fa-university"></i> Bank Gateway</h1>
+        
+        <div class="processing-box">
+            <div class="bank-spinner">
+                <i class="fas fa-circle-notch fa-spin"></i>
+            </div>
+            
+            <h3>Zahlung wird verarbeitet</h3>
+            <p>Zahlungsmethode: <strong th:text="${paymentMethod}"></strong></p>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            
+            <p id="bank-status" class="bank-status-text">Initialisiere Handshake...</p>
+        </div>
+        
+        <div class="security-badges">
+            <i class="fab fa-cc-visa"></i>
+            <i class="fab fa-cc-mastercard"></i>
+            <i class="fas fa-shield-alt"></i>
+            <i class="fas fa-check-circle"></i>
+        </div>
+
+        <!-- Auto-Submit Formular -->
+        <form id="completeForm" action="/complete-payment" method="post">
+            <input type="hidden" name="expression" th:value="${expression}" />
+            <input type="hidden" name="paymentMethod" th:value="${paymentMethod}" />
+        </form>
+    </div>
+
+    <script>
+        const steps = [
+            { text: "Kontaktiere Bank-Server...", time: 1000 },
+            { text: "Überprüfe Deckung...", time: 2000 },
+            { text: "Autorisiere Transaktion...", time: 3500 },
+            { text: "Sende 2-Faktor Bestätigung...", time: 4500 },
+            { text: "Verbuchung läuft...", time: 5500 },
+            { text: "Zahlung erfolgreich!", time: 6000 }
+        ];
+
+        const statusText = document.getElementById('bank-status');
+        const progressBar = document.getElementById('progressBar');
+        
+        steps.forEach(step => {
+            setTimeout(() => {
+                statusText.innerText = step.text;
+                // Progress Bar füllen
+                const percent = (step.time / 6000) * 100;
+                progressBar.style.width = percent + "%";
+            }, step.time);
+        });
+
+        // Weiterleitung nach 6.5 Sekunden
+        setTimeout(() => {
+            document.getElementById('completeForm').submit();
+        }, 6500);
+    </script>
+</body>
+</html>

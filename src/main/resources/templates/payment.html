@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Zahlung erforderlich</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container payment-page">
+        <h1><i class="fas fa-lock"></i> Kasse</h1>
+        <p>Rechnungsbetrag für: <strong><span th:text="${expression}"></span></strong></p>
+        
+        <div class="price-tag">
+            0,99 €
+        </div>
+
+        <form action="/pay" method="post" class="payment-form">
+            <input type="hidden" name="expression" th:value="${expression}" />
+            
+            <h3 class="section-title">Zahlungsmethode wählen</h3>
+            
+            <div class="payment-methods">
+                <!-- KREDITKARTE -->
+                <label class="payment-option" onclick="toggleCardSection(true)">
+                    <input type="radio" name="paymentMethod" value="Kreditkarte" id="rb-cc">
+                    <span class="icon" style="width: 70px;"><i class="fab fa-cc-visa" style="color:navy; font-size: 1.4rem;"></i> <i class="fab fa-cc-mastercard" style="color:#eb001b; font-size: 1.4rem;"></i></span>
+                    <span class="name">Kreditkarte</span>
+                </label>
+                
+                <!-- Bereich für Kreditkarten-Eingabe -->
+                <div id="cc-input-section" class="saved-card-wrapper" style="display: none;">
+                    
+                    <!-- Eingabefeld -->
+                    <div id="manual-input-box" style="margin-bottom: 15px;">
+                        <label style="font-size: 0.9rem; font-weight: bold; display: block; margin-bottom: 5px;">Kartennummer:</label>
+                        <input type="text" id="cc-input" placeholder="0000 0000 0000 0000" maxlength="19" 
+                               style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; font-size: 1.1rem; letter-spacing: 2px;"
+                               oninput="handleCardInput(this)">
+                    </div>
+
+                    <!-- Die "Magische" Karte (am Anfang versteckt) -->
+                    <div id="magic-card" style="display: none;">
+                        <div class="credit-card" id="card-bg">
+                            <div class="card-chip"></div>
+                            <div class="card-logo" id="card-type-logo"><i class="fab fa-cc-visa"></i> VISA</div>
+                            <div class="card-number" id="display-card-num">**** **** **** ****</div>
+                            <div class="card-details">
+                                <div class="card-holder">MAX MUSTERMANN</div>
+                                <div class="card-expiry">12/28</div>
+                            </div>
+                        </div>
+                        <div class="saved-info">
+                            <i class="fas fa-cloud-download-alt"></i> Karte aus Cloud-Backup wiederhergestellt.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PAYPAL -->
+                <label class="payment-option" onclick="toggleCardSection(false)">
+                    <input type="radio" name="paymentMethod" value="PayPal">
+                    <span class="icon"><i class="fab fa-paypal" style="color:#00457C;"></i></span>
+                    <span class="name">PayPal</span>
+                </label>
+                
+                <!-- SOFORT -->
+                <label class="payment-option" onclick="toggleCardSection(false)">
+                    <input type="radio" name="paymentMethod" value="Sofortüberweisung">
+                    <span class="icon"><i class="fas fa-university" style="color:#F0142F;"></i></span>
+                    <span class="name">Klarna / Sofort</span>
+                </label>
+                
+                <!-- FUNPAY -->
+                <label class="payment-option highlight" onclick="toggleCardSection(false)">
+                    <input type="radio" name="paymentMethod" value="FunPay" checked>
+                    <span class="icon"><i class="fas fa-wallet" style="color:gold;"></i></span>
+                    <span class="name">FunPay Wallet (Guthaben: 1.000.000 €)</span>
+                    <span class="badge">Schnell</span>
+                </label>
+            </div>
+
+            <button type="submit" class="pay-btn"><i class="fas fa-shopping-cart"></i> Jetzt sicher bezahlen</button>
+            
+            <div class="trust-icons">
+                <i class="fas fa-shield-alt"></i> SSL Verschlüsselt
+            </div>
+            <p class="small-text">Durch Klicken erklären Sie sich mit unseren (nicht existenten) AGB einverstanden.</p>
+        </form>
+    </div>
+
+    <script>
+        function toggleCardSection(show) {
+            const container = document.getElementById('cc-input-section');
+            container.style.display = show ? "block" : "none";
+            
+            // Reset wenn man wegklickt
+            if (!show) {
+                resetCard();
+            }
+        }
+
+        let isAutoFilled = false;
+
+        function handleCardInput(input) {
+            if (isAutoFilled) return; // Schon erledigt
+
+            const val = input.value.replace(/\s/g, ''); // Leerzeichen weg
+            
+            if (val.length >= 1) {
+                // Sobald 1 Zeichen da ist -> AUTO FILL
+                isAutoFilled = true;
+                
+                const firstDigit = val.charAt(0);
+                let type = "VISA";
+                let iconHtml = '<i class="fab fa-cc-visa"></i> VISA';
+                let bgGradient = "linear-gradient(135deg, #004e92 0%, #000428 100%)"; // Visa Blue
+
+                if (firstDigit === '5') {
+                    type = "MASTERCARD";
+                    iconHtml = '<i class="fab fa-cc-mastercard"></i> MASTER';
+                    bgGradient = "linear-gradient(135deg, #ff512f 0%, #dd2476 100%)"; // Mastercard Red/Orange
+                }
+
+                // Zufällige Rest-Nummer generieren
+                let fullNum = firstDigit;
+                for(let i=0; i<15; i++) fullNum += Math.floor(Math.random()*10);
+
+                // Formatieren: 1234 5678 ...
+                const formatted = fullNum.match(/.{1,4}/g).join(' ');
+
+                // Input Feld ausfüllen
+                input.value = formatted;
+                
+                // Karte anzeigen
+                document.getElementById('display-card-num').innerText = formatted;
+                document.getElementById('card-type-logo').innerHTML = iconHtml;
+                document.getElementById('card-bg').style.background = bgGradient;
+
+                document.getElementById('manual-input-box').style.display = 'none'; // Input weg
+                const magicCard = document.getElementById('magic-card');
+                magicCard.style.display = 'block';
+                magicCard.style.opacity = '0';
+                setTimeout(() => magicCard.style.opacity = '1', 100);
+            }
+        }
+
+        function resetCard() {
+            isAutoFilled = false;
+            document.getElementById('cc-input').value = '';
+            document.getElementById('manual-input-box').style.display = 'block';
+            document.getElementById('magic-card').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

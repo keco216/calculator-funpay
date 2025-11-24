@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Ergebnis</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body class="result-body">
+    <!-- Professional Canvas Background -->
+    <canvas id="fintech-canvas"></canvas>
+
+    <div class="container receipt-container">
+        <div class="success-checkmark">
+            <div class="check-icon">
+                <span class="icon-line line-tip"></span>
+                <span class="icon-line line-long"></span>
+                <div class="icon-circle"></div>
+                <div class="icon-fix"></div>
+            </div>
+        </div>
+
+        <h1>Zahlung erfolgreich!</h1>
+        <p class="subtitle">Vielen Dank für Ihren Kauf.</p>
+        
+        <!-- Der Kassenbon -->
+        <div class="receipt">
+            <div class="receipt-header">
+                <h3>FUN CALCULATOR INC.</h3>
+                <p>Premium Calculation Service</p>
+                <p>1234 Internet Lane, Cloud City</p>
+            </div>
+            
+            <div class="receipt-body">
+                <div class="receipt-row">
+                    <span>Datum:</span>
+                    <span id="date"></span>
+                </div>
+                <div class="receipt-row">
+                    <span>Transaktion:</span>
+                    <span id="trans-id">#TX-99812</span>
+                </div>
+                <div class="receipt-row">
+                    <span>Zahlungsmethode:</span>
+                    <strong th:text="${paymentMethod}"></strong>
+                </div>
+                
+                <hr class="dashed-line">
+                
+                <div class="receipt-item">
+                    <span>Berechnung (<span th:text="${expression}"></span>)</span>
+                    <span>0,99 €</span>
+                </div>
+                <div class="receipt-item">
+                    <span>Servicegebühr</span>
+                    <span>0,00 €</span>
+                </div>
+                
+                <hr class="dashed-line">
+                
+                <div class="receipt-total">
+                    <span>ERGEBNIS</span>
+                    <span class="total-price" th:text="${result}"></span>
+                </div>
+            </div>
+            
+            <div class="receipt-footer">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=Danke%20fuer%20Ihr%20Geld" alt="QR Code" class="qr-code">
+                <p>Bitte bewahren Sie diesen Beleg auf.</p>
+                <p>Keine Rückerstattung möglich.</p>
+            </div>
+            
+            <!-- Gezackter Rand unten -->
+            <div class="jagged-edge"></div>
+        </div>
+        
+        <a href="/" class="btn-back"><i class="fas fa-calculator"></i> Neue Berechnung (0,99 €)</a>
+    </div>
+
+    <script>
+        // Datum setzen
+        const now = new Date();
+        document.getElementById('date').innerText = now.toLocaleString();
+        
+        // Zufällige Transaktions-ID
+        document.getElementById('trans-id').innerText = "#TX-" + Math.floor(Math.random() * 900000 + 100000);
+
+        // --- PRO FINTECH CANVAS ANIMATION ---
+        const canvas = document.getElementById('fintech-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let particles = [];
+        
+        // Konfiguration
+        const particleCount = 70;
+        const connectionDistance = 150;
+        const mouseDistance = 200;
+
+        // Maus-Tracking
+        let mouse = { x: null, y: null };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        window.addEventListener('resize', resize);
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 1.5; // Geschwindigkeit X
+                this.vy = (Math.random() - 0.5) * 1.5; // Geschwindigkeit Y
+                this.size = Math.random() * 3 + 1;
+                // Goldene oder weiße Farbe für Fintech-Look
+                this.color = Math.random() > 0.8 ? 'rgba(255, 215, 0, ' : 'rgba(255, 255, 255, '; 
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Abprallen an Wänden
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+
+                // Maus-Interaktion (Wegdrücken)
+                if (mouse.x != null) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx*dx + dy*dy);
+                    
+                    if (distance < mouseDistance) {
+                        const forceDirectionX = dx / distance;
+                        const forceDirectionY = dy / distance;
+                        const force = (mouseDistance - distance) / mouseDistance;
+                        const directionX = forceDirectionX * force * 3;
+                        const directionY = forceDirectionY * force * 3;
+                        
+                        this.x -= directionX;
+                        this.y -= directionY;
+                    }
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color + '0.8)';
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            resize();
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // Verbindungen zeichnen
+                for (let j = i; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let distance = Math.sqrt(dx*dx + dy*dy);
+
+                    if (distance < connectionDistance) {
+                        ctx.beginPath();
+                        let opacity = 1 - (distance / connectionDistance);
+                        ctx.strokeStyle = 'rgba(255, 255, 255,' + opacity * 0.2 + ')';
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        init();
+    </script>
+</body>
+</html>

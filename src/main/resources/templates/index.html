@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Fun Calculator</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+    <div class="container">
+        <h1>🧮 Super Rechner</h1>
+        
+        <form action="/calculate" method="post" class="calc-form">
+            <!-- Display -->
+            <input type="text" name="expression" id="display" placeholder="0" readonly />
+            
+            <!-- Tastenfeld -->
+            <div class="keypad">
+                <button type="button" class="btn-clear" onclick="clearDisplay()">C</button>
+                <button type="button" class="btn-op" onclick="append('/')">/</button>
+                <button type="button" class="btn-op" onclick="append('*')">×</button>
+                <button type="button" class="btn-del" onclick="backspace()">⌫</button>
+
+                <button type="button" onclick="append('7')">7</button>
+                <button type="button" onclick="append('8')">8</button>
+                <button type="button" onclick="append('9')">9</button>
+                <button type="button" class="btn-op" onclick="append('-')">-</button>
+
+                <button type="button" onclick="append('4')">4</button>
+                <button type="button" onclick="append('5')">5</button>
+                <button type="button" onclick="append('6')">6</button>
+                <button type="button" class="btn-op" onclick="append('+')">+</button>
+
+                <button type="button" onclick="append('1')">1</button>
+                <button type="button" onclick="append('2')">2</button>
+                <button type="button" onclick="append('3')">3</button>
+                <!-- Der Gleich-Button ist der Submit-Button -->
+                <button type="submit" class="btn-equal" style="grid-row: span 2;">=</button>
+
+                <button type="button" class="btn-zero" onclick="append('0')">0</button>
+                <button type="button" onclick="append('.')">.</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+
+        function append(val) {
+            if (display.value === '0' && val !== '.') {
+                display.value = val;
+            } else {
+                display.value += val;
+            }
+        }
+
+        function clearDisplay() {
+            display.value = '';
+        }
+
+        function backspace() {
+            display.value = display.value.slice(0, -1);
+        }
+    </script>
+</body>
+</html>
